@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="fr">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Karakuri - Tableau de bord</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <div class="orb orb-left"></div>
+  <div class="orb orb-right"></div>
+  <main class="shell">
+    <header class="top">
+      <div>
+        <p class="eyebrow">Ligne karakuri - assemblage de verins</p>
+        <h1>Tableau de bord karakuri</h1>
+        <p class="sub"></p>
+      </div>
+      <div class="status">
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Mode clair">
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12" />
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 12.6A9 9 0 1 1 11.4 3a7 7 0 0 0 9.6 9.6Z"></path>
+          </svg>
+        </button>
+        <span class="dot"></span>
+        <span id="last-update">Heure: --</span>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="card hero-card rise">
+        <div class="trs-block">
+          <div class="trs-title">TRS</div>
+          <div class="trs-ring" id="trs-ring" style="--trs: 0%;">
+            <div class="trs-value" id="trs-value">0%</div>
+          </div>
+        </div>
+        <div class="hero-meta">
+          <div class="hero-header">
+            <h2 id="hero-title">Aucune donnee</h2>
+            <span class="badge" id="trs-target-badge">Cible 70%</span>
+          </div>
+          <div class="target-control">
+            <span class="target-label">Cible TRS</span>
+            <div class="target-field">
+              <input type="number" id="target-input" min="0" max="100" step="1" />
+              <span>%</span>
+            </div>
+          </div>
+          <p class="muted" id="hero-sub">Ajoute une saisie pour lancer le suivi.</p>
+          <div class="alert" id="alert-box">
+            <span class="alert-icon">!</span>
+            <span id="alert-text">TRS cible 70%.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="card kpi rise" style="--delay: 0.05s;">
+          <h3>Disponibilite</h3>
+          <p class="kpi-value" id="kpi-dispo">--</p>
+          <p class="muted" id="kpi-dispo-sub">Temps planifie vs arret</p>
+        </div>
+        <div class="card kpi rise" style="--delay: 0.1s;">
+          <h3>Performance</h3>
+          <p class="kpi-value" id="kpi-perf">--</p>
+          <p class="muted" id="kpi-perf-sub">Reel vs theorique</p>
+        </div>
+        <div class="card kpi rise" style="--delay: 0.15s;">
+          <h3>Qualite</h3>
+          <p class="kpi-value" id="kpi-qual">--</p>
+          <p class="muted" id="kpi-qual-sub">Pieces conformes</p>
+        </div>
+        <div class="card kpi rise" style="--delay: 0.2s;">
+          <h3>Productivite horaire</h3>
+          <p class="kpi-value" id="kpi-prod">--</p>
+          <p class="muted" id="kpi-prod-sub">Pieces / heure</p>
+        </div>
+        <a class="card kpi rise card-link" style="--delay: 0.25s;" href="defaults.html" aria-label="Ouvrir la page defauts par poste">
+          <h3>Defauts</h3>
+          <p class="kpi-value" id="kpi-defauts">--</p>
+          <p class="muted" id="kpi-defauts-sub">Taux de defauts</p>
+        </a>
+        <a class="card kpi rise card-link" style="--delay: 0.3s;" href="stops.html" aria-label="Ouvrir la page temps d'arret">
+          <h3>Temps arret</h3>
+          <p class="kpi-value" id="kpi-arret">--</p>
+          <p class="muted" id="kpi-arret-sub">Minutes</p>
+        </a>
+      </div>
+    </section>
+
+    <section class="panel panel-history">
+      <div class="panel-header">
+        <h2>Historique TRS</h2>
+        <p class="muted">Dernieres saisies et suivi de la cible 70%.</p>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="trs-chart" width="900" height="240" aria-label="Graph TRS"></canvas>
+        <div class="empty-state" id="trs-empty">
+          <p>Aucune donnee pour l'instant.</p>
+          <span>Ajoute une saisie pour afficher l'historique TRS.</span>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Equipe</th>
+              <th>TRS</th>
+              <th>Pieces</th>
+              <th>Defauts</th>
+              <th>Temps arret</th>
+            </tr>
+          </thead>
+          <tbody id="history-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Saisie production</h2>
+      </div>
+      <form id="entry-form" class="form">
+        <div class="form-group">
+          <div class="group-head">
+            <h3>Contexte</h3>
+            <p class="hint"></p>
+          </div>
+          <div class="group-grid">
+            <label>
+              Date
+              <input type="date" name="date" required />
+            </label>
+            <label>
+              Equipe
+              <input type="text" name="team" placeholder="A / B / C" required />
+            </label>
+          </div>
+        </div>
+        <div class="form-group">
+          <div class="group-head">
+            <h3>Temps</h3>
+            <p class="hint"></p>
+          </div>
+          <div class="group-grid group-grid-3">
+            <label>
+              Temps planifie (min)
+              <input type="number" name="planned" min="1" step="1" required />
+            </label>
+            <label>
+              Arret poste 1 (min)
+              <input type="number" name="stops1" min="0" step="1" required />
+            </label>
+            <label>
+              Arret poste 2 (min)
+              <input type="number" name="stops2" min="0" step="1" required />
+            </label>
+            <label>
+              Arret poste 3 (min)
+              <input type="number" name="stops3" min="0" step="1" required />
+            </label>
+          </div>
+          <div class="group-total">
+            <span>Total arret calcule</span>
+            <strong id="stops-total">0 min</strong>
+          </div>
+        </div>
+        <div class="form-group">
+          <div class="group-head">
+            <h3>Production</h3>
+            <p class="hint"></p>
+          </div>
+          <div class="group-grid">
+            <label>
+              Pieces totales
+              <input type="number" name="pieces" min="0" step="1" required />
+            </label>
+            <label>
+              Cycle ideal (sec)
+              <input type="number" name="idealCycle" min="1" step="1" required />
+            </label>
+          </div>
+        </div>
+        <div class="form-group">
+          <div class="group-head">
+            <h3>Qualite</h3>
+            <p class="hint"></p>
+          </div>
+          <div class="group-grid group-grid-3">
+            <label>
+              Defauts poste 1
+              <input type="number" name="defects1" min="0" step="1" required />
+            </label>
+            <label>
+              Defauts poste 2
+              <input type="number" name="defects2" min="0" step="1" required />
+            </label>
+            <label>
+              Defauts poste 3
+              <input type="number" name="defects3" min="0" step="1" required />
+            </label>
+          </div>
+          <div class="group-total">
+            <span>Total defauts calcule</span>
+            <strong id="defects-total">0</strong>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn">Ajouter la saisie</button>
+          <button type="button" class="btn secondary" id="import-csv">Importer CSV</button>
+          <button type="button" class="btn ghost" id="export-excel">Exporter Excel</button>
+          <button type="button" class="btn ghost" id="clear-history">Vider historique</button>
+        </div>
+        <input type="file" id="import-file" class="hidden" accept=".csv,text/csv" />
+        <p class="hint small-note">CSV: date, team, planned, stops1/2/3 (ou stops_poste1/2/3), pieces, defects1/2/3 (ou defects_poste1/2/3), idealCycle.</p>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Analyse 5 Pourquoi</h2>
+      </div>
+      <form id="why-form" class="form">
+        <div class="form-group">
+          <div class="group-head">
+            <h3>Contexte</h3>
+            <p class="hint"></p>
+          </div>
+          <div class="group-grid">
+            <label>
+              Date
+              <input type="date" name="whyDate" required />
+            </label>
+            <label>
+              Equipe
+              <input type="text" name="whyTeam" placeholder="A / B / C" required />
+            </label>
+          </div>
+        </div>
+        <div class="form-group">
+          <div class="group-head">
+            <h3>Probleme</h3>
+            <p class="hint"></p>
+          </div>
+          <div class="group-grid">
+            <label class="span-2">
+              Probleme observe
+              <textarea name="problem" rows="2" required></textarea>
+            </label>
+          </div>
+        </div>
+        <div class="form-group">
+          <div class="group-head">
+            <h3>Les 5 pourquoi</h3>
+            <p class="hint"></p>
+          </div>
+          <div class="why-steps">
+            <div class="why-step">
+              <div class="why-index">1</div>
+              <label>
+                Pourquoi 1
+                <input type="text" name="why1" required />
+              </label>
+            </div>
+            <div class="why-step">
+              <div class="why-index">2</div>
+              <label>
+                Pourquoi 2
+                <input type="text" name="why2" required />
+              </label>
+            </div>
+            <div class="why-step">
+              <div class="why-index">3</div>
+              <label>
+                Pourquoi 3
+                <input type="text" name="why3" required />
+              </label>
+            </div>
+            <div class="why-step">
+              <div class="why-index">4</div>
+              <label>
+                Pourquoi 4
+                <input type="text" name="why4" required />
+              </label>
+            </div>
+            <div class="why-step">
+              <div class="why-index">5</div>
+              <label>
+                Pourquoi 5
+                <input type="text" name="why5" required />
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <div class="group-head">
+            <h3>Amelioration</h3>
+            <p class="hint"></p>
+          </div>
+          <div class="group-grid">
+            <label class="span-2">
+              Cause racine
+              <textarea name="rootCause" rows="2" required></textarea>
+            </label>
+            <label class="span-2">
+              Amelioration proposee
+              <textarea name="improvement" rows="2" required></textarea>
+            </label>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn">Ajouter l'analyse</button>
+          <button type="button" class="btn ghost" id="clear-why">Vider analyse</button>
+        </div>
+      </form>
+      <div class="table-wrap">
+        <table class="why-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Equipe</th>
+              <th>Probleme</th>
+              <th>5 pourquoi</th>
+              <th>Cause racine</th>
+              <th>Amelioration</th>
+              <th>Resultat</th>
+              <th>Note</th>
+            </tr>
+          </thead>
+          <tbody id="why-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="app.js?v=2"></script>
+</body>
+
+</html>

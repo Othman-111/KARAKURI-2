@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="fr">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Karakuri - Temps d'arret</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <div class="orb orb-left"></div>
+  <div class="orb orb-right"></div>
+  <main class="shell">
+    <header class="top">
+      <div>
+        <p class="eyebrow">Ligne karakuri - assemblage de verins</p>
+        <h1>Temps d'arret par poste</h1>
+        <p class="sub"><a class="badge" href="index.html">Retour tableau de bord</a></p>
+      </div>
+      <div class="status">
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Mode clair">
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12" />
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 12.6A9 9 0 1 1 11.4 3a7 7 0 0 0 9.6 9.6Z"></path>
+          </svg>
+        </button>
+        <span class="dot"></span>
+        <span id="last-update">Heure: --</span>
+      </div>
+    </header>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Derniere saisie</h2>
+        <p class="muted" id="summary-sub">Aucune donnee importee.</p>
+      </div>
+      <div class="kpi-grid kpi-grid-3">
+        <div class="card kpi rise" style="--delay: 0.05s;">
+          <h3>Total arrets</h3>
+          <p class="kpi-value" id="summary-stops">--</p>
+          <p class="muted" id="summary-stops-sub">--</p>
+        </div>
+        <div class="card kpi rise" style="--delay: 0.1s;">
+          <h3>Taux d'arret</h3>
+          <p class="kpi-value" id="summary-rate">--</p>
+          <p class="muted">Sur temps planifie</p>
+        </div>
+        <div class="card kpi rise" style="--delay: 0.15s;">
+          <h3>Temps planifie</h3>
+          <p class="kpi-value" id="summary-planned">--</p>
+          <p class="muted">Minutes</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel panel-poste">
+      <div class="panel-header">
+        <h2>Arrets par poste</h2>
+        <p class="muted"></p>
+      </div>
+      <div class="kpi-grid kpi-grid-3">
+        <div class="card kpi rise" style="--delay: 0.05s;">
+          <h3>Poste 1</h3>
+          <p class="kpi-value" id="kpi-stop1">--</p>
+          <p class="muted" id="kpi-stop1-sub">--</p>
+        </div>
+        <div class="card kpi rise" style="--delay: 0.1s;">
+          <h3>Poste 2</h3>
+          <p class="kpi-value" id="kpi-stop2">--</p>
+          <p class="muted" id="kpi-stop2-sub">--</p>
+        </div>
+        <div class="card kpi rise" style="--delay: 0.15s;">
+          <h3>Poste 3</h3>
+          <p class="kpi-value" id="kpi-stop3">--</p>
+          <p class="muted" id="kpi-stop3-sub">--</p>
+        </div>
+      </div>
+      <p class="muted max-note max-note-strong" id="max-stop-note">Aucun arret declare.</p>
+    </section>
+
+    <section class="panel panel-history">
+      <div class="panel-header">
+        <h2>Historique temps d'arret</h2>
+        <p class="muted">Minutes d'arret et taux d'arret.</p>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="stops-chart" width="900" height="240" aria-label="Graph temps d'arret"></canvas>
+        <div class="empty-state" id="stops-empty">
+          <p>Aucune donnee pour l'instant.</p>
+          <span>Ajoute une saisie pour afficher les arrets.</span>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Equipe</th>
+              <th>Temps arret global (min)</th>
+              <th>Arret poste 1</th>
+              <th>Arret poste 2</th>
+              <th>Arret poste 3</th>
+              <th>Taux arret</th>
+            </tr>
+          </thead>
+          <tbody id="stops-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="stops.js"></script>
+</body>
+
+</html>
